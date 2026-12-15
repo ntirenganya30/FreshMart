@@ -1,5 +1,4 @@
-
-pipeline {
+﻿pipeline {
     agent any
 
     stages {
@@ -26,13 +25,7 @@ pipeline {
             }
         }
 
-        stage('Build Docker Image') {
-            steps {
-                bat 'docker build -t freshmart-backend:jenkins ./backend'
-            }
-        }
-
-                stage('Automated Tests') {
+        stage('Automated Tests') {
             steps {
                 dir('backend') {
                     bat 'npm test'
@@ -40,14 +33,23 @@ pipeline {
             }
         }
 
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t freshmart-backend:jenkins ./backend'
+            }
+        }
 
-
-    
+        stage('Deploy FreshMart') {
+            steps {
+                bat 'docker compose up -d --build'
+                bat 'docker compose ps'
+            }
+        }
     }
 
     post {
         success {
-            echo 'FreshMart Pipeline completed successfully!'
+            echo 'FreshMart Pipeline and Deployment completed successfully!'
         }
         failure {
             echo 'FreshMart Pipeline failed. Check the logs.'
