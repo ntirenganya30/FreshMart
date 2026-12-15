@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMart | Online Grocery Store</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7f4;
+            color: #26332b;
+        }
+
+        header {
+            background: #198754;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 27px;
+        }
+
+        header span {
+            color: #d8f5df;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .hero {
+            padding: 65px 7%;
+            background: #e2f3e6;
+            text-align: center;
+        }
+
+        .hero h2 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            color: #146c43;
+        }
+
+        .hero p {
+            margin-bottom: 25px;
+            color: #53645a;
+        }
+
+        .search {
+            width: 90%;
+            max-width: 500px;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        main {
+            padding: 40px 7%;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        #products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .product {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 9px #00000012;
+        }
+
+        .product .emoji {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .product h3 {
+            margin-bottom: 10px;
+        }
+
+        .product p {
+            margin-bottom: 8px;
+            color: #66736a;
+        }
+
+        .price {
+            color: #198754 !important;
+            font-weight: bold;
+            font-size: 19px;
+        }
+
+        .status {
+            text-align: center;
+            padding: 20px;
+            color: #66736a;
+        }
+
+        footer {
+            background: #26332b;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            nav a {
+                margin: 0 8px;
+            }
+
+            .hero h2 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Fresh<span>Mart</span></h1>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#products-section">Products</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h2>Fresh Products, Better Living!</h2>
+    <p>Discover quality groceries at affordable prices.</p>
+    <input
+        type="text"
+        id="search"
+        class="search"
+        placeholder="Search for products..."
+    >
+</section>
+
+<main id="products-section">
+    <div class="section-heading">
+        <h2>Our Products</h2>
+        <span id="product-count">Loading...</span>
+    </div>
+
+    <div id="products" class="status">
+        Loading products...
+    </div>
+</main>
+
+<footer>
+    <p>&copy; 2026 FreshMart. All rights reserved.</p>
+</footer>
+
+<script>
+    const API_URL = "http://localhost:5000/api/products";
+
+    let allProducts = [];
+
+    async function loadProducts() {
+        const container = document.getElementById("products");
+
+        try {
+            const response = await fetch(API_URL);
+
+            if (!response.ok) {
+                throw new Error("Unable to load products");
+            }
+
+            const result = await response.json();
+
+            allProducts = Array.isArray(result)
+                ? result
+                : result.products || result.data || [];
+
+            displayProducts(allProducts);
+
+        } catch (error) {
+            container.innerHTML =
+                "Unable to connect to FreshMart server. Please try again.";
+            document.getElementById("product-count").textContent =
+                "Connection error";
+            console.error(error);
+        }
+    }
+
+    function displayProducts(products) {
+        const container = document.getElementById("products");
+
+        document.getElementById("product-count").textContent =
+            products.length + " products";
+
+        if (products.length === 0) {
+            container.innerHTML = "No products found.";
+            return;
+        }
+
+        container.className = "";
+
+        container.innerHTML = products.map(product => `
+            <article class="product">
+                <div class="emoji">🛒</div>
+                <h3>${escapeHTML(product.name || product.product_name || "Product")}</h3>
+                <p>Category: ${escapeHTML(product.category || "General")}</p>
+                <p>Quantity: ${escapeHTML(String(product.quantity ?? product.stock ?? "N/A"))}</p>
+                <p class="price">
+                    ${Number(product.price || 0).toLocaleString()} RWF
+                </p>
+            </article>
+        `).join("");
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    document.getElementById("search").addEventListener("input", event => {
+        const keyword = event.target.value.toLowerCase();
+
+        const filtered = allProducts.filter(product =>
+            (product.name || product.product_name || "")
+                .toLowerCase()
+                .includes(keyword)
+        );
+
+        displayProducts(filtered);
+    });
+
+    loadProducts();
+</script>
+
+</body>
+</html>
