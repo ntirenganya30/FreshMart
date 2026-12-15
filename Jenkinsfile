@@ -1,0 +1,44 @@
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                echo 'FreshMart source code checked out'
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                dir('backend') {
+                    bat 'npm ci'
+                }
+            }
+        }
+
+        stage('Syntax Check') {
+            steps {
+                dir('backend') {
+                    bat 'node --check server.js'
+                    bat 'node --check config/database.js'
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t freshmart-backend:jenkins ./backend'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'FreshMart Pipeline completed successfully!'
+        }
+        failure {
+            echo 'FreshMart Pipeline failed. Check the logs.'
+        }
+    }
+}
