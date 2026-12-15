@@ -161,9 +161,10 @@ app.delete("/api/products/:id", async (req, res) => {
     }
 });
 
+if (require.main === module) {
+    app.listen(PORT, "0.0.0.0", () => {
+        console.log(`FreshMart API running on port ${PORT}`);
+    });
+}
 
-app.listen(PORT, "0.0.0.0", () => {
-    console.log(`FreshMart API running on port ${PORT}`);
-});
-
-
+module.exports = app;

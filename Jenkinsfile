@@ -31,6 +31,18 @@ pipeline {
                 bat 'docker build -t freshmart-backend:jenkins ./backend'
             }
         }
+
+                stage('Automated Tests') {
+            steps {
+                dir('backend') {
+                    bat 'npm test'
+                }
+            }
+        }
+
+
+
+    
     }
 
     post {
