@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -39,10 +40,17 @@ pipeline {
             }
         }
 
+        stage('Check Docker Compose') {
+            steps {
+                bat 'where.exe docker-compose'
+                bat 'docker-compose version'
+            }
+        }
+
         stage('Deploy FreshMart') {
             steps {
-                bat 'docker compose up -d --build'
-                bat 'docker compose ps'
+                bat 'docker-compose up -d --build'
+                bat 'docker-compose ps'
             }
         }
     }
