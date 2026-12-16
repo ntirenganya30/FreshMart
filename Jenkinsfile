@@ -49,8 +49,8 @@ pipeline {
 
         stage('Deploy FreshMart') {
             steps {
-                bat 'docker-compose up -d --build'
-                bat 'docker-compose ps'
+               bat 'docker-compose -p freshmart up -d --build'
+bat 'docker-compose -p freshmart ps'
             }
         }
     }
